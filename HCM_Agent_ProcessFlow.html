@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Career Goal Role Matcher Agent — Process Flow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f1a;
+    --bg-card: #111827;
+    --bg-card-hover: #151e2e;
+    --border: #1e2d45;
+    --border-accent: #2a4060;
+    --accent-a: #3b82f6;
+    --accent-a-glow: rgba(59,130,246,0.18);
+    --accent-b: #06b6d4;
+    --accent-b-glow: rgba(6,182,212,0.14);
+    --accent-c: #818cf8;
+    --text-primary: #e8edf5;
+    --text-secondary: #94a3b8;
+    --text-muted: #4a5f7a;
+    --tag-bg: #1a2840;
+    --step-num: #1d3050;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 64px 32px 96px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    margin-bottom: 64px;
+    animation: fadeUp 0.7s ease both;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-b);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    background: var(--accent-b);
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--text-primary);
+    margin-bottom: 18px;
+  }
+  h1 em {
+    font-style: italic;
+    color: var(--accent-a);
+  }
+
+  .header-desc {
+    font-size: 15px;
+    color: var(--text-secondary);
+    max-width: 580px;
+    line-height: 1.7;
+  }
+
+  .trigger-badges {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    padding: 6px 13px;
+    border-radius: 100px;
+    border: 1px solid;
+  }
+  .badge-a {
+    background: rgba(59,130,246,0.1);
+    border-color: rgba(59,130,246,0.35);
+    color: #93c5fd;
+  }
+  .badge-b {
+    background: rgba(6,182,212,0.1);
+    border-color: rgba(6,182,212,0.35);
+    color: #67e8f9;
+  }
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.8;
+  }
+
+  /* ── SECTION HEADERS ── */
+  .flow-section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .flow-section:nth-child(2) { animation-delay: 0.1s; }
+  .flow-section:nth-child(3) { animation-delay: 0.2s; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .icon-a { background: var(--accent-a-glow); border: 1px solid rgba(59,130,246,0.3); }
+  .icon-b { background: var(--accent-b-glow); border: 1px solid rgba(6,182,212,0.3); }
+
+  .section-meta { flex: 1; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--text-primary);
+  }
+  .section-title.a { color: #93c5fd; }
+  .section-title.b { color: #67e8f9; }
+
+  /* ── STEP CARDS ── */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+
+  /* Connector line */
+  .steps::before {
+    content: '';
+    position: absolute;
+    left: 22px;
+    top: 20px;
+    bottom: 20px;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--border-accent) 0%, transparent 100%);
+  }
+
+  .step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 18px 0 18px 0;
+    position: relative;
+    transition: all 0.2s ease;
+  }
+  .step:last-child { padding-bottom: 0; }
+
+  .step-num-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 44px;
+  }
+  .step-num {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--step-num);
+    border: 1px solid var(--border-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    position: relative;
+    z-index: 1;
+    transition: all 0.2s ease;
+  }
+  .step:hover .step-num {
+    background: var(--accent-a-glow);
+    border-color: rgba(59,130,246,0.4);
+    color: var(--accent-a);
+  }
+  .flow-b .step:hover .step-num {
+    background: var(--accent-b-glow);
+    border-color: rgba(6,182,212,0.4);
+    color: var(--accent-b);
+  }
+
+  .step-body {
+    flex: 1;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 22px;
+    transition: all 0.2s ease;
+  }
+  .step:hover .step-body {
+    border-color: var(--border-accent);
+    background: var(--bg-card-hover);
+    transform: translateX(3px);
+  }
+
+  .step-title {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .step-title-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--tag-bg);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+
+  .step-desc {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.65;
+    margin-bottom: 10px;
+  }
+
+  /* Sub-items / bullets */
+  .step-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .step-bullets li {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .step-bullets li::before {
+    content: '·';
+    color: var(--accent-a);
+    font-size: 18px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .flow-b .step-bullets li::before {
+    color: var(--accent-b);
+  }
+
+  /* Branch block */
+  .branch-block {
+    margin-top: 10px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .branch {
+    flex: 1;
+    min-width: 160px;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+  }
+  .branch-yes {
+    background: rgba(34,197,94,0.07);
+    border: 1px solid rgba(34,197,94,0.2);
+  }
+  .branch-no {
+    background: rgba(148,163,184,0.05);
+    border: 1px solid var(--border);
+  }
+  .branch-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+  .branch-yes .branch-label { color: #4ade80; }
+  .branch-no .branch-label { color: var(--text-muted); }
+  .branch-text { color: var(--text-secondary); font-size: 12px; }
+
+  /* ── DIVIDER ── */
+  .flow-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 52px 0;
+    animation: fadeUp 0.6s ease 0.15s both;
+  }
+  .flow-divider::before, .flow-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .divider-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 6px 16px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  /* ── SCORING SECTION ── */
+  .scoring-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-top: 8px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+  }
+  .score-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .score-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-c);
+    opacity: 0.85;
+  }
+  .score-desc {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  /* ── FOOTER NOTE ── */
+  .footer-note {
+    margin-top: 56px;
+    padding: 22px 26px;
+    background: rgba(59,130,246,0.05);
+    border: 1px solid rgba(59,130,246,0.15);
+    border-radius: 14px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+  .footer-note-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .footer-note-text { font-size: 13.5px; color: var(--text-secondary); line-height: 1.65; }
+  .footer-note-text strong { color: var(--text-primary); font-weight: 600; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 600px) {
+    .page { padding: 40px 18px 72px; }
+    .steps::before { left: 20px; }
+    .step-num { width: 40px; height: 40px; }
+    .step-num-wrap { width: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <div class="eyebrow">MVP Process Architecture</div>
+    <h1>Career Goal<br><em>Role Matcher</em> Agent</h1>
+    <p class="header-desc">An intelligent, LLM-powered agent that matches employees to internal opportunities by interpreting natural language career aspirations and scoring eligible roles against live job postings.</p>
+    <div class="trigger-badges">
+      <span class="badge badge-a"><span class="badge-dot"></span>Flow A — On-Demand Role Matching</span>
+      <span class="badge badge-b"><span class="badge-dot"></span>Flow B — Monthly Career Check-In</span>
+    </div>
+  </header>
+
+  <!-- FLOW A -->
+  <div class="flow-section">
+    <div class="section-header">
+      <div class="section-icon icon-a">🚀</div>
+      <div class="section-meta">
+        <div class="section-label">Primary Trigger · Employee-Initiated</div>
+        <div class="section-title a">Flow A — On-Demand Role Matching</div>
+      </div>
+    </div>
+
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">A1</div></div>
+        <div class="step-body">
+          <div class="step-title">Employee Initiates Interaction <span class="step-title-tag">Entry Point</span></div>
+          <div class="step-desc">The employee opens the agent and enters a career aspiration in natural language — e.g., "I want to move into product management in the next 1–2 years."</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">A2</div></div>
+        <div class="step-body">
+          <div class="step-title">Retrieve Employee Data <span class="step-title-tag">SuccessFactors API</span></div>
+          <div class="step-desc">The agent retrieves the employee's structured profile from SuccessFactors, including current role, skills inventory, job level, location, and relevant career history.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">A3</div></div>
+        <div class="step-body">
+          <div class="step-title">Interpret Career Aspiration <span class="step-title-tag">LLM Reasoning</span></div>
+          <div class="step-desc">The LLM parses the employee's free-text input into structured intent, extracting:</div>
+          <ul class="step-bullets">
+            <li>Desired role type and function</li>
+            <li>Target seniority / career level</li>
+            <li>Skill development focus</li>
+            <li>Timeline and transition context</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">A4</div></div>
+        <div class="step-body">
+          <div class="step-title">Retrieve Open Internal Roles <span class="step-title-tag">Recruiting Module</span></div>
+          <div class="step-desc">The agent pulls the current set of active internal job postings from the SuccessFactors Recruiting module, including role requirements, location, and job level data.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">A5</div></div>
+        <div class="step-body">
+          <div class="step-title">Apply Eligibility Filters <span class="step-title-tag">Rule-Based Logic</span></div>
+          <div class="step-desc">Hard filters remove roles the employee cannot apply for. Evaluated criteria include:</div>
+          <ul class="step-bullets">
+            <li>Location compatibility (remote, hybrid, relocation)</li>
+            <li>Job level constraints (min/max level delta)</li>
+            <li>Internal mobility policy rules (tenure, manager approval)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">A6</div></div>
+        <div class="step-body">
+          <div class="step-title">Fit Scoring <span class="step-title-tag">AI-Based Matching</span></div>
+          <div class="step-desc">For each eligible role, a composite Fit Score is calculated from three weighted components:</div>
+          <div class="scoring-block">
+            <div class="score-item">
+              <div class="score-label">Skill Match Score</div>
+              <div class="score-desc">Overlap between employee's current skills and role requirements</div>
+            </div>
+            <div class="score-item">
+              <div class="score-label">Aspiration Alignment</div>
+              <div class="score-desc">Semantic similarity between career goal and role description</div>
+            </div>
+            <div class="score-item">
+              <div class="score-label">Level Alignment Score</div>
+              <div class="score-desc">Career progression logic — realistic step, stretch, or overreach</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">A7</div></div>
+        <div class="step-body">
+          <div class="step-title">Rank Top Role Matches <span class="step-title-tag">Ranked Output</span></div>
+          <div class="step-desc">Eligible roles are sorted by composite Fit Score. The top 3–5 highest-scoring matches are selected for presentation.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">A8</div></div>
+        <div class="step-body">
+          <div class="step-title">Generate Role Explanations <span class="step-title-tag">LLM Generation</span></div>
+          <div class="step-desc">For each recommended role, the agent produces a human-readable summary covering:</div>
+          <ul class="step-bullets">
+            <li>Composite fit score with component breakdown</li>
+            <li>Matched skills and skill gaps</li>
+            <li>Alignment rationale with the stated career goal</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">A9</div></div>
+        <div class="step-body">
+          <div class="step-title">Present Results &amp; Next Steps <span class="step-title-tag">Employee-Facing Output</span></div>
+          <div class="step-desc">The agent surfaces ranked roles in a structured format with fit scores, explanations, and direct links to view or apply to each job posting within the Recruiting module.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">A10</div></div>
+        <div class="step-body">
+          <div class="step-title">Store Interaction Context <span class="step-title-tag">Persistence Layer</span></div>
+          <div class="step-desc">The agent persists the employee's latest career goal, preferences, and interaction timestamp — making this data available for monthly check-in triggers in Flow B.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="flow-divider">
+    <div class="divider-pill">Secondary Trigger Path</div>
+  </div>
+
+  <!-- FLOW B -->
+  <div class="flow-section flow-b">
+    <div class="section-header">
+      <div class="section-icon icon-b">🔄</div>
+      <div class="section-meta">
+        <div class="section-label">Secondary Trigger · Scheduled or Manual</div>
+        <div class="section-title b">Flow B — Monthly Career Check-In</div>
+      </div>
+    </div>
+
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">B1</div></div>
+        <div class="step-body">
+          <div class="step-title">Trigger Check-In <span class="step-title-tag">Dual Trigger</span></div>
+          <div class="step-desc">The check-in is initiated either by Joule prompting the employee after 30 days since the last recorded interaction, or by the employee manually re-opening the agent.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">B2</div></div>
+        <div class="step-body">
+          <div class="step-title">Prompt for Career Preferences <span class="step-title-tag">Confirmation UI</span></div>
+          <div class="step-desc">The agent surfaces the previously stored career context and asks the employee to confirm or update:</div>
+          <ul class="step-bullets">
+            <li>Desired job title or career path</li>
+            <li>Preferred work location or modality</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">B3</div></div>
+        <div class="step-body">
+          <div class="step-title">Update Career Goal Context <span class="step-title-tag">Persistence Update</span></div>
+          <div class="step-desc">Any changes are written back to the employee's stored career profile. The interaction timestamp is refreshed to reset the 30-day check-in window.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">B4</div></div>
+        <div class="step-body">
+          <div class="step-title">Offer Role Discovery <span class="step-title-tag">Transition Prompt</span></div>
+          <div class="step-desc">The agent asks: <em style="color: var(--text-primary);">"Would you like me to find open roles that match your updated career goals?"</em></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num-wrap"><div class="step-num">B5</div></div>
+        <div class="step-body">
+          <div class="step-title">Decision Branch <span class="step-title-tag">Conditional Routing</span></div>
+          <div class="step-desc">Employee response determines next state:</div>
+          <div class="branch-block">
+            <div class="branch branch-yes">
+              <div class="branch-label">✓ Yes</div>
+              <div class="branch-text">Transition into Flow A — On-Demand Role Matching with updated context.</div>
+            </div>
+            <div class="branch branch-no">
+              <div class="branch-label">✗ No</div>
+              <div class="branch-text">End session. Schedule next check-in reminder for 30 days.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER NOTE -->
+  <div class="footer-note">
+    <div class="footer-note-icon">🔗</div>
+    <div class="footer-note-text">
+      <strong>Integration context:</strong> Both flows are powered by the SuccessFactors platform — employee profile data from the Core HR &amp; Talent modules, and live job postings from the Recruiting module. All stored context (career goals, timestamps, preferences) persists in the employee record and drives the check-in scheduling logic in Flow B.
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
